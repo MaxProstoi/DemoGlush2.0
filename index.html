@@ -30,8 +30,10 @@
       color-scheme: dark;
     }
     .picker { padding-block: clamp(40px, 7vw, 96px); }
-    .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--text); border-radius: 999px; font-size: .82rem; font-weight: 600; }
-    h1 { margin-top: 22px; max-width: 14ch; font-size: clamp(2.2rem, 1rem + 5vw, 4.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.03; }
+    .badge { display: inline-grid; gap: 4px; padding: 16px 24px; background: var(--text); color: var(--bg); border-radius: var(--radius); }
+    .badge span { font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+    .badge strong { font-size: clamp(1.65rem, 1rem + 3vw, 3rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+    h1 { margin-top: 32px; max-width: 14ch; font-size: clamp(2.2rem, 1rem + 5vw, 4.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.03; }
     .lead { margin-top: 16px; max-width: 54ch; color: var(--muted); }
     .designs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; list-style: none; margin-top: clamp(32px, 5vw, 56px); }
     @media (min-width: 860px) { .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -49,7 +51,10 @@
 </head>
 <body>
   <main class="container picker" data-render="picker">
-    <p class="badge" data-text="picker.badge">Демо для Ходжата Джафарова</p>
+    <p class="badge">
+      <span data-text="picker.badge">Демо для</span>
+      <strong data-text="demo.clientName">Ходжата Джафарова</strong>
+    </p>
     <h1 data-text="picker.title">Выберите дизайн сайта Reng</h1>
     <p class="lead" data-text="picker.lead">Три варианта с одинаковым содержанием и разным характером. Откройте каждый с телефона и компьютера.</p>
     <ul class="designs">

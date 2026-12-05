@@ -140,3 +140,6 @@ h1, h2, h3, .calc-panel legend { font-weight: 500; font-variant-numeric: lining-
 .footer-logo { font-weight: 600; letter-spacing: .32em; }
 
 @media (prefers-reduced-motion: reduce) { .work.reveal:not(.is-visible):nth-child(even) { transform: translateY(28px); } }
+
+/* У Cormorant мелкие буквы: имя в плашке чуть крупнее */
+.demo-banner-title strong { font-size: clamp(1.9rem, 1.2rem + 2.8vw, 2.8rem); }

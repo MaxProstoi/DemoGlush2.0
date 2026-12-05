@@ -32,11 +32,14 @@ address { font-style: normal; }
 
 /* ---------- Плашка демо ---------- */
 .demo-banner {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 12px;
-  min-height: 36px; padding: 4px 12px;
-  font-size: .75rem; line-height: 1.4; text-align: center;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 28px;
+  padding: 12px 16px;
+  font-size: .8rem; line-height: 1.4; text-align: center;
   background: var(--banner-bg); color: var(--banner-text);
 }
+.demo-banner-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 12px; }
+.demo-banner-title span { font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+.demo-banner-title strong { font-family: var(--font-head); font-size: clamp(1.6rem, 1rem + 2.6vw, 2.5rem); font-weight: 700; line-height: 1.15; }
 .demo-banner a { position: relative; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
 .demo-banner a::after { content: ""; position: absolute; inset: -13px -8px; }
 
