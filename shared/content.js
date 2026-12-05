@@ -125,10 +125,11 @@ window.RENG = {
     errorServices: 'Выберите хотя бы одну услугу',
     upperFactor: 1.25,
     roundTo: 100,
+    // coefficient участвует только в расчёте и на сайте не показывается
     classes: [
-      { id: 'eco', name: 'Эконом', coefficient: 1.0 },
-      { id: 'mid', name: 'Средний класс', coefficient: 1.2 },
-      { id: 'top', name: 'Бизнес, кроссовер, внедорожник', coefficient: 1.5 },
+      { id: 'eco', name: 'Эконом', examples: 'Lada Granta, Kia Rio', coefficient: 1.0 },
+      { id: 'mid', name: 'Средний класс', examples: 'Skoda Octavia, Toyota Camry', coefficient: 1.2 },
+      { id: 'top', name: 'Бизнес, кроссовер, внедорожник', examples: 'BMW 5, Toyota RAV4', coefficient: 1.5 },
     ],
   },
 

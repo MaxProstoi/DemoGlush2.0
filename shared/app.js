@@ -127,11 +127,10 @@
 
   function calcPanels(result) {
     const cfg = C.calculator;
-    const factor = (c) => `× ${c.coefficient.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}`;
     return [
       h('fieldset', { class: 'calc-panel' },
         h('legend', { tabindex: '-1' }, cfg.classQuestion),
-        h('div', { class: 'choices choices--class' }, cfg.classes.map((c) => calcChoice('radio', 'car-class', c.id, c.name, factor(c))))),
+        h('div', { class: 'choices choices--class' }, cfg.classes.map((c) => calcChoice('radio', 'car-class', c.id, c.name, c.examples)))),
       h('fieldset', { class: 'calc-panel' },
         h('legend', { tabindex: '-1' }, cfg.servicesQuestion),
         h('p', { class: 'calc-hint' }, cfg.servicesHint),
