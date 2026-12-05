@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reng — демо сайта: выберите дизайн</title>
+  <meta name="description" content="Демо для Ходжата Джафарова: три варианта сайта автосервиса Reng в Нижнем Новгороде.">
+  <meta name="theme-color" content="#101216">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Reng — три варианта дизайна сайта">
+  <meta property="og:description" content="Демо для Ходжата Джафарова. Выберите вариант.">
+  <meta property="og:url" content="https://reng-demo.netlify.app/">
+  <meta property="og:image" content="https://reng-demo.netlify.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="/shared/base.css">
+  <style>
+    :root {
+      --bg: #101216; --card: #191C22; --text: #F2F3F5; --muted: #A2A8B4; --line: #2C313B;
+      --accent: #F2F3F5; --accent-text: #F2F3F5; --focus: #9DBBFF; --radius: 12px; --header-h: 0px;
+      --font-head: 'Inter', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    .picker { padding-block: clamp(40px, 7vw, 96px); }
+    .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--text); border-radius: 999px; font-size: .82rem; font-weight: 600; }
+    h1 { margin-top: 22px; max-width: 14ch; font-size: clamp(2.2rem, 1rem + 5vw, 4.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.03; }
+    .lead { margin-top: 16px; max-width: 54ch; color: var(--muted); }
+    .designs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; list-style: none; margin-top: clamp(32px, 5vw, 56px); }
+    @media (min-width: 860px) { .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .design a { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: var(--radius); text-decoration: none; transition: transform .25s, border-color .25s; }
+    .design a:hover { transform: translateY(-6px); border-color: var(--tone); }
+    .design img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+    .design-body { display: grid; gap: 8px; flex: 1; align-content: start; padding: 20px; }
+    .design-letter { color: var(--tone); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .design h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
+    .design-text { color: var(--muted); font-size: .92rem; }
+    .design-open { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 0 20px 20px; padding: 0 18px; border-radius: 8px; background: var(--tone); color: var(--on-tone); font-weight: 600; }
+  </style>
+  <script src="/shared/content.js" defer></script>
+  <script src="/shared/app.js" defer></script>
+</head>
+<body>
+  <main class="container picker" data-render="picker">
+    <p class="badge" data-text="picker.badge">Демо для Ходжата Джафарова</p>
+    <h1 data-text="picker.title">Выберите дизайн сайта Reng</h1>
+    <p class="lead" data-text="picker.lead">Три варианта с одинаковым содержанием и разным характером. Откройте каждый с телефона и компьютера.</p>
+    <ul class="designs">
+      <li class="design" data-design style="--tone: #C9A24B; --on-tone: #121212">
+        <a href="/graphite/">
+          <img src="/assets/preview-graphite.jpg" alt="Первый экран варианта «Графит и золото»" width="800" height="600">
+          <span class="design-body">
+            <span class="design-letter" data-key="letter">Вариант A</span>
+            <h2 data-key="name">Графит и золото</h2>
+            <span class="design-text" data-key="text">Классический премиум: спокойно, солидно, с тонкими золотыми линиями.</span>
+          </span>
+          <span class="design-open"><span data-text="picker.open">Открыть вариант</span><span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="design" data-design style="--tone: #8DB1FF; --on-tone: #0B1626">
+        <a href="/navy/">
+          <img src="/assets/preview-navy.jpg" alt="Первый экран варианта «Синий и серебро»" width="800" height="600" loading="lazy">
+          <span class="design-body">
+            <span class="design-letter" data-key="letter">Вариант B</span>
+            <h2 data-key="name">Синий и серебро</h2>
+            <span class="design-text" data-key="text">Технологичный: чёткая сетка, крупные цифры, калькулятор на первом плане.</span>
+          </span>
+          <span class="design-open"><span data-text="picker.open">Открыть вариант</span><span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="design" data-design style="--tone: #D8C3A0; --on-tone: #0E1A17">
+        <a href="/emerald/">
+          <img src="/assets/preview-emerald.jpg" alt="Первый экран варианта «Изумруд и шампань»" width="800" height="600" loading="lazy">
+          <span class="design-body">
+            <span class="design-letter" data-key="letter">Вариант C</span>
+            <h2 data-key="name">Изумруд и шампань</h2>
+            <span class="design-text" data-key="text">Журнальный: крупная типографика, много воздуха, мягкие формы.</span>
+          </span>
+          <span class="design-open"><span data-text="picker.open">Открыть вариант</span><span aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>
