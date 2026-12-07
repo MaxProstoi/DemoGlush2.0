@@ -521,7 +521,7 @@
             row(cfg.hoursLabel, info.hours)),
           h('div', { class: 'contacts-actions' },
             h('a', { class: 'btn btn--primary', href: info.whatsapp, target: '_blank', rel: 'noopener' }, cfg.whatsapp),
-            h('a', { class: 'btn btn--ghost', href: info.phoneHref }, C.ui.call))),
+            h('a', { class: 'btn btn--ghost', href: info.phoneHref, 'data-call': 'duplicate' }, C.ui.call))),
         h('div', { class: 'map-wrap', 'data-reveal': true },
           h('div', { class: 'map' },
             h('p', { class: 'map-fallback' }, cfg.mapFallback),
@@ -620,6 +620,41 @@
     document.addEventListener('focusout', () => bar.classList.remove('is-hidden'));
   }
 
+  /* ---------- Кнопки «Позвонить»: на компьютере ведут в WhatsApp ---------- */
+
+  const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
+
+  function isDesktop() {
+    const ua = navigator.userAgent;
+    const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|Opera Mini|IEMobile/i.test(ua);
+    // iPad с iPadOS представляется как Mac, отличаем его по сенсорному экрану
+    const isIpad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    return window.matchMedia(MOUSE_QUERY).matches && !isMobileUa && !isIpad;
+  }
+
+  function applyCallMode() {
+    const desktop = isDesktop();
+    document.querySelectorAll('[data-call]').forEach((el) => {
+      const label = el.querySelector('span') || el;
+      label.textContent = desktop ? C.ui.callDesktop : C.ui.call;
+      el.setAttribute('href', desktop ? C.contacts.whatsapp : C.contacts.phoneHref);
+      if (desktop) {
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener');
+      } else {
+        el.removeAttribute('target');
+        el.removeAttribute('rel');
+      }
+      // Рядом уже есть кнопка WhatsApp, вторую такую же не показываем
+      if (el.dataset.call === 'duplicate') el.hidden = desktop;
+    });
+  }
+
+  function initCallButtons() {
+    applyCallMode();
+    window.matchMedia(MOUSE_QUERY).addEventListener('change', applyCallMode);
+  }
+
   function init() {
     bindStatic();
     document.querySelectorAll('[data-render]').forEach((root) => {
@@ -635,6 +670,7 @@
     initReveal();
     initMobileBar();
     initScrollers();
+    initCallButtons();
     // Ссылка вида /navy/#zapis: после отрисовки секций повторяем прокрутку
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView();
