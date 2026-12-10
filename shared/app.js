@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const C = window.RENG;
+  const C = window.SITE;
   if (!C) return;
 
   const ROOT = '/';
@@ -13,9 +13,8 @@
   const ICONS = {
     shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
     doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
-    pulse: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M6 11h3l1.5-3 3 6 1.5-3h3M9 21h6M12 17v4"/>',
-    camera: '<path d="M4 7h4l1.5-2.5h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2.500-6 1.500 1 2 2.500 2 3.500C12 9.500 12.500 6 12 3z"/>',
+    box: '<path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v9"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     star: '<path fill="currentColor" stroke="none" d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/>',
     arrows: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
@@ -44,8 +43,6 @@
 
   const lookup = (path) => path.split('.').reduce((node, key) => (node ? node[key] : undefined), C);
   const asset = (path) => (/^(https?:)?\/\//.test(path) || path.startsWith('/') ? path : ROOT + path);
-  const money = (value) => `${value.toLocaleString('ru-RU')} ₽`;
-  const priceFrom = (value) => `${C.services.pricePrefix} ${money(value)}`;
 
   function picture(src, alt, width, height, className) {
     // SVG-заглушки получают класс, чтобы дизайн мог их тонировать; настоящие фото не тонируются
@@ -65,7 +62,7 @@
     el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
   }
 
-  const prefill = (detail) => document.dispatchEvent(new CustomEvent('reng:prefill', { detail }));
+  const prefill = (detail) => document.dispatchEvent(new CustomEvent('site:prefill', { detail }));
 
   /* ---------- Статичная разметка (шапка, hero) синхронизируется с content.js ---------- */
 
@@ -80,11 +77,8 @@
       if (!value) return;
       if (el.getAttribute('src') !== asset(value)) el.setAttribute('src', asset(value));
     });
-    document.querySelectorAll('[data-metrics] > li').forEach((li, index) => {
-      const metric = C.metrics[index];
-      if (!metric) return;
-      li.querySelector('strong').textContent = metric.value;
-      li.querySelector('span').textContent = metric.label;
+    document.querySelectorAll('[data-chips] > li').forEach((li, index) => {
+      if (C.rating.chips[index]) li.textContent = C.rating.chips[index];
     });
     if (!C.demo.showBanner) document.querySelectorAll('[data-banner]').forEach((el) => el.remove());
   }
@@ -98,97 +92,135 @@
         h('li', { class: 'advantage', 'data-reveal': true }, icon(item.icon, 'advantage-icon'), h('p', {}, item.title))))));
   }
 
+  function priceTable(table) {
+    return h('table', { class: 'price-table' },
+      h('caption', {}, table.caption),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, table.modelHead), h('th', { scope: 'col' }, table.priceHead))),
+      h('tbody', {}, table.rows.map((row) => h('tr', {},
+        h('th', { scope: 'row' }, row.model, row.note ? h('small', {}, row.note) : null),
+        h('td', {}, row.price)))));
+  }
+
+  function sizeChips(service) {
+    return h('div', { class: 'service-sizes' },
+      h('p', {}, service.sizesLabel),
+      h('ul', { class: 'size-chips' }, service.sizes.map((size) => h('li', {}, size))));
+  }
+
   function renderServices(root) {
     root.append(h('div', { class: 'container' },
       sectionHead(C.services, root.id, C.services.note),
       h('ul', { class: 'services-list' }, C.services.items.map((s) =>
-        h('li', { class: 'service', 'data-reveal': true },
+        h('li', { class: `service service--${s.id}`, 'data-reveal': true },
           h('h3', { class: 'service-name' }, s.name),
           h('p', { class: 'service-text' }, s.text),
-          h('p', { class: 'service-price' }, priceFrom(s.price)),
+          s.table ? priceTable(s.table) : null,
+          s.sizes ? sizeChips(s) : null,
+          h('p', { class: 'service-price' }, s.price),
           h('button', { type: 'button', class: 'btn btn--ghost service-btn', 'aria-label': `${C.ui.book}: ${s.name}`, onclick: () => prefill({ serviceId: s.id }) }, C.ui.book))))));
   }
 
-  function estimate(classId, serviceIds) {
-    const cfg = C.calculator;
-    const carClass = cfg.classes.find((c) => c.id === classId);
-    const chosen = C.services.items.filter((s) => serviceIds.includes(s.id));
-    const low = chosen.reduce((sum, s) => sum + s.price, 0) * carClass.coefficient;
-    const round = (v) => Math.round(v / cfg.roundTo) * cfg.roundTo;
-    const range = `${cfg.resultPrefix} ${round(low).toLocaleString('ru-RU')} ${cfg.resultTo} ${money(round(low * cfg.upperFactor))}`;
-    return { carClass, chosen, range };
+  /* ---------- Калькулятор ---------- */
+
+  const carRows = () => C.services.items.find((s) => s.id === 'corrugation').table.rows;
+  const STEP_NEED = 0;
+  const STEP_CAR = 1;
+  const STEP_RESULT = 2;
+
+  function estimate(needId, carId) {
+    const option = C.calculator.options.find((o) => o.id === needId);
+    if (!option.askCar) return { option, car: null, price: option.price };
+    const car = carRows().find((row) => row.id === carId);
+    return { option, car, price: car.price };
   }
 
-  function calcChoice(type, name, value, label, extra) {
+  function calcChoice(name, value, label, extra) {
     return h('label', { class: 'choice' },
-      h('input', { type, name, value }),
-      h('span', { class: 'choice-body' }, h('span', { class: 'choice-label' }, label), h('span', { class: 'choice-extra' }, extra)));
+      h('input', { type: 'radio', name, value }),
+      h('span', { class: 'choice-body' }, h('span', { class: 'choice-label' }, label), extra ? h('span', { class: 'choice-extra' }, extra) : null));
   }
 
   function calcPanels(result) {
     const cfg = C.calculator;
     return [
       h('fieldset', { class: 'calc-panel' },
-        h('legend', { tabindex: '-1' }, cfg.classQuestion),
-        h('div', { class: 'choices choices--class' }, cfg.classes.map((c) => calcChoice('radio', 'car-class', c.id, c.name, c.examples)))),
+        h('legend', { tabindex: '-1' }, cfg.needQuestion),
+        h('div', { class: 'choices choices--need' }, cfg.options.map((o) => calcChoice('need', o.id, o.name)))),
       h('fieldset', { class: 'calc-panel' },
-        h('legend', { tabindex: '-1' }, cfg.servicesQuestion),
-        h('p', { class: 'calc-hint' }, cfg.servicesHint),
-        h('div', { class: 'choices choices--services' }, C.services.items.map((s) => calcChoice('checkbox', 'calc-service', s.id, s.name, priceFrom(s.price))))),
+        h('legend', { tabindex: '-1' }, cfg.carQuestion),
+        h('div', { class: 'choices choices--car' }, carRows().map((row) => calcChoice('car-model', row.id, row.short)))),
       h('div', { class: 'calc-panel' }, result),
     ];
   }
 
   function calcResult(state, onRestart) {
     const cfg = C.calculator;
-    const data = estimate(state.classId, state.serviceIds);
-    const summary = `${data.carClass.name}; ${data.chosen.map((s) => s.name).join(', ')}; ${data.range}`;
-    const serviceId = data.chosen.length === 1 ? data.chosen[0].id : 'many';
+    const { option, car, price } = estimate(state.needId, state.carId);
+    const carName = car ? car.model : '';
+    const summary = [option.name, carName, price].filter(Boolean).join('; ');
+    // «Другие марки» не подставляем в поле модели: пусть клиент впишет свою
+    const carValue = car && car.id !== 'other' ? car.model : '';
     return [
       h('h3', { class: 'calc-result-title', tabindex: '-1' }, cfg.resultTitle),
-      h('p', { class: 'calc-sum' }, data.range),
+      h('p', { class: 'calc-sum' }, price),
       h('p', { class: 'calc-disclaimer' }, cfg.disclaimer),
       h('ul', { class: 'calc-summary' },
-        h('li', {}, h('span', {}, data.carClass.name)),
-        data.chosen.map((s) => h('li', {}, h('span', {}, s.name), h('span', {}, priceFrom(s.price))))),
+        h('li', {}, h('span', {}, option.name)),
+        carName ? h('li', {}, h('span', {}, carName)) : null),
+      h('p', { class: 'calc-note' }, option.note || cfg.workNote),
       h('div', { class: 'calc-result-actions' },
-        h('button', { type: 'button', class: 'btn btn--primary', onclick: () => prefill({ serviceId, calc: summary }) }, cfg.send),
+        h('button', { type: 'button', class: 'btn btn--primary', onclick: () => prefill({ serviceId: option.serviceId, car: carValue, calc: summary }) }, cfg.send),
         h('button', { type: 'button', class: 'btn btn--ghost', onclick: onRestart }, cfg.restart)),
     ];
   }
 
   function renderCalculator(root) {
     const cfg = C.calculator;
-    const initial = { step: 0, classId: null, serviceIds: [] };
+    const initial = { step: STEP_NEED, needId: null, carId: null };
     let state = initial;
 
     const progressText = h('p', { class: 'calc-progress-text', 'aria-live': 'polite' });
-    const dots = cfg.stepNames.map((name, i) => h('li', {}, h('span', { class: 'calc-dot' }, String(i + 1)), h('span', { class: 'calc-dot-name' }, name)));
+    const dots = cfg.stepNames.map((name) => h('li', {}, h('span', { class: 'calc-dot' }), h('span', { class: 'calc-dot-name' }, name)));
     const error = h('p', { class: 'field-error calc-error', role: 'alert' });
     const result = h('div', { class: 'calc-result' });
     const panels = calcPanels(result);
-    const back = h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => go(state.step - 1) }, cfg.back);
+    const back = h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => go(neighbour(-1)) }, cfg.back);
     const nav = h('div', { class: 'calc-nav' }, back, h('button', { type: 'submit', class: 'btn btn--primary calc-next' }, cfg.next));
     const form = h('form', { class: 'calc', novalidate: true, 'data-reveal': true },
       h('div', { class: 'calc-progress' }, progressText, h('ol', { class: 'calc-dots' }, dots)),
       panels, error, nav);
 
+    // Шаг «Автомобиль» нужен только для замены гофры
+    function activeSteps() {
+      const option = cfg.options.find((o) => o.id === state.needId);
+      return option && !option.askCar ? [STEP_NEED, STEP_RESULT] : [STEP_NEED, STEP_CAR, STEP_RESULT];
+    }
+
+    function neighbour(direction) {
+      const steps = activeSteps();
+      return steps[steps.indexOf(state.step) + direction];
+    }
+
     function paint() {
+      const steps = activeSteps();
       panels.forEach((panel, i) => { panel.hidden = i !== state.step; });
       dots.forEach((dot, i) => {
+        const position = steps.indexOf(i);
+        dot.hidden = position === -1;
+        dot.querySelector('.calc-dot').textContent = String(position + 1);
         dot.classList.toggle('is-done', i < state.step);
         if (i === state.step) dot.setAttribute('aria-current', 'step');
         else dot.removeAttribute('aria-current');
       });
-      progressText.textContent = `${cfg.stepLabel} ${state.step + 1} ${cfg.of} ${panels.length}`;
+      progressText.textContent = `${cfg.stepLabel} ${steps.indexOf(state.step) + 1} ${cfg.of} ${steps.length}`;
       error.textContent = '';
-      back.hidden = state.step === 0;
-      nav.hidden = state.step === panels.length - 1;
+      back.hidden = state.step === STEP_NEED;
+      nav.hidden = state.step === STEP_RESULT;
     }
 
     function go(step) {
       state = { ...state, step };
-      if (step === panels.length - 1) result.replaceChildren(...calcResult(state, restart));
+      if (step === STEP_RESULT) result.replaceChildren(...calcResult(state, restart));
       paint();
       panels[step].querySelector('legend, .calc-result-title').focus({ preventScroll: true });
       if (form.getBoundingClientRect().top < 0) scrollToElement(form);
@@ -197,24 +229,20 @@
     function restart() {
       form.reset();
       state = initial;
-      go(0);
+      go(STEP_NEED);
     }
 
     form.addEventListener('change', () => {
-      const picked = form.querySelector('input[name="car-class"]:checked');
-      state = {
-        ...state,
-        classId: picked ? picked.value : null,
-        serviceIds: [...form.querySelectorAll('input[name="calc-service"]:checked')].map((i) => i.value),
-      };
-      error.textContent = '';
+      const checked = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value || null;
+      state = { ...state, needId: checked('need'), carId: checked('car-model') };
+      paint();
     });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (state.step === 0 && !state.classId) { error.textContent = cfg.errorClass; return; }
-      if (state.step === 1 && !state.serviceIds.length) { error.textContent = cfg.errorServices; return; }
-      if (state.step < panels.length - 1) go(state.step + 1);
+      if (state.step === STEP_NEED && !state.needId) { error.textContent = cfg.errorNeed; return; }
+      if (state.step === STEP_CAR && !state.carId) { error.textContent = cfg.errorCar; return; }
+      if (state.step !== STEP_RESULT) go(neighbour(1));
     });
 
     paint();
@@ -267,7 +295,7 @@
           h('p', { class: 'stars', role: 'img', 'aria-label': cfg.ratingLabel.replace('{n}', r.rating) },
             Array.from({ length: r.rating }, () => icon('star', 'star'))),
           h('blockquote', {}, h('p', {}, r.text)),
-          h('p', { class: 'review-author' }, h('strong', {}, r.name), h('span', {}, r.car)))))));
+          h('p', { class: 'review-author' }, h('strong', {}, r.name), h('span', {}, `${r.date} · ${cfg.source}`)))))));
   }
 
   // Если список прокручивается по горизонтали, он должен быть доступен с клавиатуры
@@ -280,19 +308,6 @@
       update();
       window.addEventListener('resize', update);
     });
-  }
-
-  function renderTeam(root) {
-    const cfg = C.team;
-    root.append(h('div', { class: 'container' },
-      sectionHead(cfg, root.id),
-      h('ul', { class: 'team-list' }, cfg.items.map((m) =>
-        h('li', { class: 'member', 'data-reveal': true },
-          picture(m.image, `${m.name}, ${m.role.toLowerCase()}`, 600, 750),
-          h('div', { class: 'member-info' },
-            h('h3', {}, m.name),
-            h('p', { class: 'member-role' }, m.role),
-            h('p', { class: 'member-exp' }, `${cfg.experienceLabel}: ${m.experience}`)))))));
   }
 
   function faqItem(item, i) {
@@ -354,10 +369,12 @@
     input.setSelectionRange(position, position);
   }
 
-  function field(id, label, control, note) {
+  function field(id, label, control, note, hint) {
+    if (hint) control.setAttribute('aria-describedby', `${id}-hint`);
     return h('div', { class: `field field--${id}` },
       h('label', { for: id }, label, note ? h('span', { class: 'field-note' }, ` — ${note}`) : null),
       control,
+      hint ? h('p', { class: 'field-hint', id: `${id}-hint` }, hint) : null,
       h('p', { class: 'field-error', id: `${id}-error` }));
   }
 
@@ -378,9 +395,8 @@
       service: h('select', { id: 'f-service', name: 'service' },
         h('option', { value: '' }, cfg.serviceEmpty),
         C.services.items.map((s) => h('option', { value: s.name }, s.name)),
-        h('option', { value: cfg.serviceMany }, cfg.serviceMany),
         h('option', { value: cfg.serviceOther }, cfg.serviceOther)),
-      time: h('select', { id: 'f-time', name: 'time' }, cfg.times.map((t) => h('option', { value: t }, t))),
+      time: h('input', { id: 'f-time', name: 'time', type: 'text', placeholder: cfg.timePlaceholder, maxlength: '80' }),
       comment: h('textarea', { id: 'f-comment', name: 'comment', rows: '4', placeholder: cfg.commentPlaceholder, maxlength: '1000' }),
     };
   }
@@ -435,7 +451,7 @@
       field('f-phone', cfg.phone, phone),
       field('f-car', cfg.car, controls.car, cfg.optional),
       field('f-service', cfg.service, service),
-      field('f-time', cfg.time, controls.time),
+      field('f-time', cfg.time, controls.time, cfg.optional, cfg.timeHint),
       field('f-comment', cfg.comment, controls.comment, cfg.optional),
       failure, submit);
 
@@ -489,11 +505,12 @@
       }
     });
 
-    document.addEventListener('reng:prefill', (event) => {
-      const { serviceId, calc: summary } = event.detail;
+    document.addEventListener('site:prefill', (event) => {
+      const { serviceId, car, calc: summary } = event.detail;
       const found = C.services.items.find((s) => s.id === serviceId);
       showForm();
-      service.value = found ? found.name : cfg.serviceMany;
+      service.value = found ? found.name : '';
+      if (car !== undefined) controls.car.value = car;
       calc.set(summary || '');
       scrollToElement(root);
       root.querySelector('.section-title').focus({ preventScroll: true });
@@ -504,21 +521,44 @@
       h('div', { class: 'form-box' }, form, success)));
   }
 
+  /* ---------- Бейдж «открыто / закрыто» ---------- */
+
+  const STATUS_REFRESH_MS = 30000;
+
+  const statusBadge = () => h('p', { class: 'open-status', 'data-status': true });
+
+  function paintStatus() {
+    const { isOpen, text } = window.openStatus(C.schedule);
+    document.querySelectorAll('[data-status]').forEach((el) => {
+      el.classList.toggle('is-open', isOpen);
+      el.textContent = text;
+      el.hidden = false;
+    });
+  }
+
+  function initStatus() {
+    if (!document.querySelector('[data-status]')) return; // на странице выбора бейджа нет
+    paintStatus();
+    setInterval(paintStatus, STATUS_REFRESH_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) paintStatus(); });
+  }
+
   /* ---------- Контакты и футер ---------- */
 
   function renderContacts(root) {
     const cfg = C.contactsSection;
     const info = C.contacts;
     const query = encodeURIComponent(cfg.mapQuery);
-    const row = (label, value) => h('div', { class: 'contact-row' }, h('dt', {}, label), h('dd', {}, value));
+    const row = (label, value) => h('div', { class: 'contact-row' }, h('dt', {}, label), h('dd', {}, ...[value].flat()));
     root.append(h('div', { class: 'container' },
       sectionHead(cfg, root.id),
       h('div', { class: 'contacts-grid' },
         h('div', { class: 'contacts-info', 'data-reveal': true },
+          statusBadge(),
           h('dl', {},
-            row(cfg.addressLabel, `${info.city}, ${info.address}`),
+            row(cfg.addressLabel, [`${info.city}, ${info.address}`, h('small', {}, info.addressNote)]),
             row(cfg.phoneLabel, h('a', { href: info.phoneHref }, info.phone)),
-            row(cfg.hoursLabel, info.hours)),
+            row(cfg.hoursLabel, [info.hours, h('small', {}, info.daysOff)])),
           h('div', { class: 'contacts-actions' },
             h('a', { class: 'btn btn--primary', href: info.whatsapp, target: '_blank', rel: 'noopener' }, cfg.whatsapp),
             h('a', { class: 'btn btn--ghost', href: info.phoneHref, 'data-call': 'duplicate' }, C.ui.call))),
@@ -532,12 +572,14 @@
   function renderFooter(root) {
     const info = C.contacts;
     root.append(h('div', { class: 'container footer-grid' },
-      h('p', { class: 'footer-logo' }, info.logo),
+      h('img', { class: 'footer-logo', src: asset(info.logo), alt: info.name, width: '111', height: '112', loading: 'lazy' }),
       h('address', {},
         h('span', {}, `${info.city}, ${info.address}`),
         h('a', { href: info.phoneHref }, info.phone),
         h('span', {}, info.hours)),
-      h('p', { class: 'footer-note' }, C.footer.note)));
+      h('div', { class: 'footer-side' },
+        h('a', { class: 'btn btn--ghost', href: info.whatsapp, target: '_blank', rel: 'noopener' }, C.footer.whatsapp),
+        h('p', { class: 'footer-note' }, C.footer.note))));
   }
 
   function renderPicker(root) {
@@ -559,7 +601,6 @@
     process: renderProcess,
     works: renderWorks,
     reviews: renderReviews,
-    team: renderTeam,
     faq: renderFaq,
     form: renderForm,
     contacts: renderContacts,
@@ -671,6 +712,7 @@
     initMobileBar();
     initScrollers();
     initCallButtons();
+    initStatus();
     // Ссылка вида /navy/#zapis: после отрисовки секций повторяем прокрутку
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target) target.scrollIntoView();
