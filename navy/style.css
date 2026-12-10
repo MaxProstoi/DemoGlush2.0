@@ -1,0 +1,122 @@
+/* Вариант B «Сталь»: технологичная модульная сетка */
+:root {
+  --bg: #14171B; --card: #1D2227; --accent: #F29A1F; --accent-text: #F29A1F;
+  --text: #AEB6BF; --muted: #8A939C; --line: #2C333A; --danger: #FF9F94;
+  --btn-bg: #F29A1F; --btn-text: #14171B; --focus: #FFC871;
+  --banner-bg: #AEB6BF; --banner-text: #14171B;
+  --field-bg: #14171B; --field-line: #424C56;
+  --tint: transparent;
+  --radius: 4px; --header-h: 64px; --wide: 1240px;
+  --space-section: clamp(56px, 7vw, 100px);
+  --font-head: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --reveal-from: translateX(-22px); --reveal-time: .45s;
+  color-scheme: dark;
+}
+@media (min-width: 1024px) { :root { --header-h: 76px; } }
+
+h1, h2, h3, legend { color: #F3F5F7; }
+h1, h2 { font-weight: 800; letter-spacing: -.025em; }
+.btn { font-weight: 700; }
+
+/* Заголовки секций: номер модуля и линия */
+main { counter-reset: module; }
+.section { counter-increment: module; border-bottom: 1px solid var(--line); }
+.section-head { padding-top: 16px; border-top: 1px solid var(--line); }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--accent-text); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow::before { content: counter(module, decimal-leading-zero); padding: 2px 8px; background: var(--btn-bg); border-radius: 2px; color: var(--btn-text); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.section-title { font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3.3rem); }
+@media (min-width: 960px) {
+  .section-head { grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: start; }
+  .section-head .eyebrow { grid-column: 1 / 4; padding-top: 8px; }
+  .section-head .section-title { grid-column: 4 / -1; }
+  .section-head .section-lead { grid-column: 4 / -1; }
+}
+
+/* Hero: сетка-текстура */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(rgba(174, 182, 191, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(174, 182, 191, .07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.hero-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
+@media (max-width: 759px) { .hero-bg { opacity: .45; } }
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: clamp(40px, 7vw, 96px) clamp(32px, 5vw, 64px); }
+.hero .eyebrow::before { content: ""; width: 28px; height: 4px; padding: 0; }
+.hero h1 { max-width: 15ch; font-size: clamp(2.2rem, .8rem + 5.8vw, 5.2rem); line-height: 1.04; }
+.hero-lower { display: grid; gap: 24px; }
+.hero-sub { max-width: 44ch; font-size: clamp(1rem, .95rem + .35vw, 1.2rem); }
+.hero-line { color: var(--muted); font-size: .85rem; font-weight: 600; }
+@media (min-width: 960px) { .hero-lower { grid-template-columns: 1fr auto; align-items: end; gap: 48px; } }
+.hero-inner > h1 { animation: wipe .75s cubic-bezier(.7, 0, .2, 1) both; }
+.hero-inner > .chips, .hero-inner > .hero-lower, .hero-inner > .hero-info { animation: rise .6s ease .25s both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+
+/* Калькулятор — главный блок страницы */
+.section--calculator { background: linear-gradient(180deg, #232A31, var(--bg)); }
+.section--calculator .calc { border: 2px solid var(--accent); box-shadow: 0 30px 80px -30px rgba(242, 154, 31, .35); }
+.calc-panel legend { font-weight: 800; }
+.calc-dot { font-size: 1.5rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.calc-sum { font-weight: 800; letter-spacing: -.03em; color: #fff; }
+@media (min-width: 960px) {
+  .section--calculator .calc { grid-template-columns: 220px minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .calc-progress { grid-row: 1 / span 4; }
+  .calc-dots { grid-auto-flow: row; gap: 0; }
+  .calc-dots li { grid-template-columns: 36px 1fr; align-items: center; padding: 18px 0 18px 16px; border-top: 0; border-left: 3px solid var(--line); font-size: .9rem; }
+  .calc > .calc-panel, .calc > .calc-error, .calc > .calc-nav { grid-column: 2; }
+}
+
+/* Преимущества: ячейки с общими границами */
+.advantages-list, .services-list { gap: 1px; background: var(--line); border: 1px solid var(--line); counter-reset: cell; }
+@media (min-width: 640px) { .advantages-list { grid-template-columns: repeat(2, 1fr); } .advantage:last-child { grid-column: span 2; } }
+@media (min-width: 1100px) { .advantages-list { grid-template-columns: repeat(5, 1fr); } .advantage:last-child { grid-column: auto; } }
+.advantage { counter-increment: cell; display: grid; grid-template-columns: 1fr auto; gap: 28px 16px; align-content: space-between; min-height: 172px; padding: 22px; background: var(--bg); }
+.advantage::before { content: counter(cell, decimal-leading-zero); grid-column: 1; grid-row: 1; color: var(--accent-text); font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.advantage-icon { grid-column: 2; grid-row: 1; color: var(--muted); }
+.advantage p { grid-column: 1 / -1; font-size: 1.08rem; font-weight: 700; line-height: 1.4; }
+
+/* Услуги: модульная сетка с крупными ценами */
+@media (min-width: 640px) { .services-list { grid-template-columns: repeat(2, 1fr); } .service--wiremesh { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { .services-list { grid-template-columns: repeat(3, 1fr); } .service--corrugation { grid-row: span 2; } }
+.service { display: flex; flex-direction: column; gap: 12px; padding: 22px; background: var(--card); }
+.service:hover { background: #242A31; box-shadow: inset 0 3px 0 var(--accent); }
+.service-name { font-size: 1.15rem; font-weight: 800; }
+.service-text { color: #AEB6BF; font-size: .9rem; }
+.service-price { margin-top: auto; padding-top: 12px; color: #fff; font-size: 2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+
+/* Этапы: крупные цифры */
+.steps { gap: 12px; }
+@media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 0; } }
+.step { display: grid; gap: 8px; align-content: start; padding: 22px; border: 1px solid var(--line); background: var(--card); }
+@media (min-width: 900px) { .step + .step { border-left: 0; } }
+.step-num { color: var(--accent); font-size: clamp(3.4rem, 2rem + 4vw, 5.6rem); font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.step h3 { margin-top: 12px; font-size: 1.15rem; font-weight: 800; }
+.step p { color: #AEB6BF; font-size: .94rem; }
+
+/* Работы */
+.gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .gallery { grid-template-columns: repeat(4, 1fr); } .work:nth-child(1), .work:nth-child(6) { grid-column: span 2; } }
+.work figure { position: relative; height: 100%; }
+.work .media { height: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius); }
+@media (min-width: 900px) { .work .media { aspect-ratio: auto; height: 280px; } }
+.work figcaption { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: 6px 12px; background: var(--bg); border-top: 2px solid var(--accent); font-size: .76rem; font-weight: 700; line-height: 1.35; }
+
+/* Отзывы: на телефоне — горизонтальная лента */
+@media (max-width: 759px) {
+  .reviews-list { grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; }
+  .review { scroll-snap-align: start; }
+}
+@media (min-width: 760px) { .reviews-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .reviews-list { grid-template-columns: repeat(4, 1fr); } }
+.review { display: flex; flex-direction: column; gap: 16px; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.review blockquote { font-size: .96rem; }
+.review-author { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* FAQ и форма */
+.faq-list { display: grid; gap: 8px; }
+.faq-item { padding-inline: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.faq-item.is-open { border-color: var(--accent); }
+.faq-panel p { color: #AEB6BF; }
+@media (min-width: 960px) { .faq-list { margin-left: 25%; } }
+.form-box { min-width: 0; padding: clamp(18px, 3vw, 36px); background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: var(--radius); }
+@media (min-width: 960px) { .form-box { margin-left: 25%; } .form-layout > .section-head { width: 100%; } }
